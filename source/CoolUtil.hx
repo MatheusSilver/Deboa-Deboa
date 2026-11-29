@@ -5,6 +5,9 @@ import lime.utils.Assets;
 import flixel.util.FlxColor;
 import flixel.util.FlxColor;
 import flixel.math.FlxMath;
+import flixel.tweens.FlxTween;
+import openfl.filters.ColorMatrixFilter;
+import flixel.tweens.FlxEase;
 
 using StringTools;
 
@@ -29,7 +32,8 @@ class CoolUtil
 	 * @param Número que será utilizado na função
 	 * @return Float
 	 */
-	inline public static function sin(n:Float):Float {
+	inline public static function sin(n:Float):Float
+	{
 		return FlxMath.fastSin(n);
 	}
 
@@ -38,22 +42,23 @@ class CoolUtil
 	 * @param Número que será utilizado na função
 	 * @return Float
 	 */
-	inline public static function cos(n:Float):Float {
+	inline public static function cos(n:Float):Float
+	{
 		return FlxMath.fastCos(n);
 	}
 
-
 	/* Essa é uma solução beeeeeeeeeeeeeem gambiarrada, mas é mais rápido do que repensar essas coisas como int*/
-	inline public static function stableOneDigitSum(variable:Float, sum:Int):Float {
-		return (Std.int(Math.round(variable*10)) + sum)/10;
+	inline public static function stableOneDigitSum(variable:Float, sum:Int):Float
+	{
+		return (Std.int(Math.round(variable * 10)) + sum) / 10;
 	}
-
 
 	/**
 	 * Uma função que retorna um número aproximado de pi.
 	 * @return Float (Math.PI)
 	 */
-	 inline public static function pi():Float {
+	inline public static function pi():Float
+	{
 		return Math.PI;
 	}
 
@@ -70,7 +75,7 @@ class CoolUtil
 	// Não sei o que isso faz
 	// Isso faz com que uma parte de uma string se repita uma certa quantidade de vezes
 	// Iria usar em algum lugar dos achievements mas por conta do sistema de locales, acabei só tirando.
-					// Silvio
+	// Silvio
 	inline public static function repeat(str:String, times:Int):String
 	{
 		var result:String = "";
@@ -79,8 +84,11 @@ class CoolUtil
 		return result;
 	}
 
-	inline public static function checkPlayState(){
-		if (PlayState.instance != null) return PlayState.instance.isPlayState;
+	inline public static function checkPlayState()
+	{
+		if (PlayState.instance != null)
+			return PlayState.instance.isPlayState;
+
 		return false;
 	}
 
@@ -91,15 +99,14 @@ class CoolUtil
 	}
 
 	public static inline function randomFloat(from:Float, to:Float):Float
-    {
-        return (from + ((to - from) * Math.random()));
-    }
+	{
+		return (from + ((to - from) * Math.random()));
+	}
 
-	public static inline function getAnimSpeed(base:Float):Float {
-		return if (ClientPrefs.reducedAnimations)
-			Math.max(base / 1.5, 0.1) // Assim é fácil tornar isso seguro sem ficar repetindo código.
-		else
-			base;
+	public static inline function getAnimSpeed(base:Float):Float
+	{
+		return if (ClientPrefs.reducedAnimations) Math.max(base / 1.5, 0.1) // Assim é fácil tornar isso seguro sem ficar repetindo código.
+		else base;
 	}
 
 	/**
@@ -148,7 +155,7 @@ class CoolUtil
 			newValue = max;
 		return newValue;
 	}
-	
+
 	/**
 	 * Carrega um arquivo de Texto (pode carregar outros arquivos também, mas o foco principal são arquivos .txt)
 	 * @param path Caminho do seu arquivo
@@ -253,7 +260,8 @@ class CoolUtil
 		// generally `xdg-open` should work in every distro
 		var cmd = Sys.command("xdg-open", [site]);
 		// run old command JUST IN CASE it fails, which it shouldn't
-		if (cmd != 0) cmd = Sys.command("/usr/bin/xdg-open", [site]);
+		if (cmd != 0)
+			cmd = Sys.command("/usr/bin/xdg-open", [site]);
 		#else
 		FlxG.openURL(site);
 		#end
@@ -269,5 +277,26 @@ class CoolUtil
 		return #if (flixel < "5.0.0") 'galaccine' #else FlxG.stage.application.meta.get('company')
 			+ '/'
 			+ FlxSave.validate(FlxG.stage.application.meta.get('file')) #end;
+	}
+
+	public static function tweenColorMatrix(startMatrix:Array<Float>, targetMatrix:Array<Float>, duration:Float = 1.0, ?ease:EaseFunction,
+			onUpdate:Array<Float>->Void, ?onComplete:Void->Void):FlxTween
+	{
+		var currentMatrix:Array<Float> = startMatrix.copy();
+
+		return FlxTween.num(0.0, 1.0, duration, {
+			ease: ease,
+			onComplete: function(_)
+			{
+				if (onComplete != null)
+					onComplete();
+			}
+		}, function(progress:Float):Void
+		{
+			for (i in 0...20)
+				currentMatrix[i] = startMatrix[i] + (targetMatrix[i] - startMatrix[i]) * progress;
+
+			onUpdate(currentMatrix);
+		});
 	}
 }

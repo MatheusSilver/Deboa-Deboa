@@ -26,8 +26,8 @@ import lime.ui.WindowAttributes;
 import flash.filters.BlurFilter;
 import lime.ui.Window;
 import flixel.tweens.misc.NumTween;
+import openfl.filters.ColorMatrixFilter;
 
-// import openfl.filters.ColorMatrixFilter;
 class PauseSubState extends MusicBeatSubstate
 {
 	var countDownSprites:Array<FlxSprite> = [];
@@ -60,10 +60,24 @@ class PauseSubState extends MusicBeatSubstate
 	var isDoingtheThing:Bool = false;
 	var aberto:Bool = false;
 	var blurShader:BlurFilter;
-	// var grayScale:ColorMatrixFilter;
+	var grayScale:ColorMatrixFilter;
 	var dummySprite:FlxSprite;
 	var shaderativo:Bool;
 	var jumpecare:FlxObject = new FlxObject();
+
+	var normalMatrix:Array<Float> = [
+		1, 0, 0, 0, 0,
+		0, 1, 0, 0, 0,
+		0, 0, 1, 0, 0,
+		0, 0, 0, 1, 0,
+	];
+
+	var grayMatrix:Array<Float> = [
+		0.3086, 0.6094, 0.082, 0, 0,
+		0.3086, 0.6094, 0.082, 0, 0,
+		0.3086, 0.6094, 0.082, 0, 0,
+		     0,      0,     0, 1, 0,
+	];
 
 	var lugarTelaX:Int;
 	var lugarTelaY:Int;
@@ -89,7 +103,7 @@ class PauseSubState extends MusicBeatSubstate
 		if (ClientPrefs.shaders)
 		{
 			blurShader = new BlurFilter();
-			// grayScale = new ColorMatrixFilter();
+			grayScale = new ColorMatrixFilter(normalMatrix);
 		}
 
 		var basePath:String = PlayState.SONG.song.toLowerCase() != "sunshine" ? '' : 'cenarios/saturn/';
@@ -209,21 +223,26 @@ class PauseSubState extends MusicBeatSubstate
 		#end
 		if (ClientPrefs.shaders)
 		{
+			var cams = [
+				   PlayState.instance.camGame, PlayState.instance.camHUD,
+				PlayState.instance.camLegenda, PlayState.instance.camOther
+			];
 			if (!PlayState.instance.shaders_running)
 			{
-				PlayState.instance.camGame.setFilters([blurShader /*, grayScale*/]);
-				PlayState.instance.camHUD.setFilters([blurShader /*, grayScale*/]);
-				PlayState.instance.camLegenda.setFilters([blurShader /*, grayScale*/]);
-				PlayState.instance.camOther.setFilters([blurShader /*, grayScale*/]);
+				for (cam in cams)
+					cam.setFilters([blurShader, grayScale]);
 			}
+
 			FlxTween.tween(blurShader, {blurX: 3, blurY: 3}, 1.25, {ease: FlxEase.quartInOut});
-			/*var newMatrix:Array<Float> = [
-				0.5, 0.5, 0.5, 0, 0,
-				0.5, 0.5, 0.5, 0, 0,
-				0.5, 0.5, 0.5, 0, 0,
-				0,   0,   0, 1, 0,
-				];
-				FlxTween.tween(grayScale, {matrix: newMatrix}, 1.25, {ease: FlxEase.quartInOut}); */
+			CoolUtil.tweenColorMatrix(normalMatrix, grayMatrix, 0.75, FlxEase.quartOut, function(newMatrix:Array<Float>)
+			{
+				if (PlayState.instance.shaders_running)
+					return;
+
+				grayScale = new ColorMatrixFilter(newMatrix);
+				for (cam in cams)
+					cam.setFilters([blurShader, grayScale]);
+			});
 		}
 		pretoTrans = new FlxSprite().makeGraphic(FlxG.width, FlxG.height, FlxColor.BLACK);
 		pretoTrans.alpha = 0;
@@ -362,26 +381,32 @@ class PauseSubState extends MusicBeatSubstate
 		});
 		if (ClientPrefs.shaders)
 		{
+			var cams = [
+				   PlayState.instance.camGame, PlayState.instance.camHUD,
+				PlayState.instance.camLegenda, PlayState.instance.camOther
+			];
+
 			FlxTween.tween(blurShader, {blurX: 0, blurY: 0}, 1.25, {
 				ease: FlxEase.quartInOut,
 				onComplete: function(twn:FlxTween)
 				{
-					if (!PlayState.instance.shaders_running)
-					{
-						PlayState.instance.camGame.setFilters([]);
-						PlayState.instance.camHUD.setFilters([]);
-						PlayState.instance.camLegenda.setFilters([]);
-						PlayState.instance.camOther.setFilters([]);
-					}
+					if (PlayState.instance.shaders_running)
+						return;
+
+					for (cam in cams)
+						cam.setFilters([]);
 				}
 			});
-			/*var newMatrix:Array<Float> = [
-					1, 0, 0, 0, 0,
-					0, 1, 0, 0, 0,
-					0, 0, 1, 0, 0,
-					  0,   0,   0, 1, 0,
-				];
-				FlxTween.tween(grayScale, {matrix: newMatrix}, 1.25, {ease: FlxEase.quartInOut}); */
+
+			CoolUtil.tweenColorMatrix(grayMatrix, normalMatrix, 0.5, FlxEase.quartIn, function(newMatrix:Array<Float>)
+			{
+				if (PlayState.instance.shaders_running)
+					return;
+
+				grayScale = new ColorMatrixFilter(newMatrix);
+				for (cam in cams)
+					cam.setFilters([blurShader, grayScale]);
+			});
 		}
 		if (!PlayState.instance.playingVideoMP4)
 		{
