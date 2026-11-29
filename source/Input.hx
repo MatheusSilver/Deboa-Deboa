@@ -13,12 +13,12 @@ import flixel.util.FlxSignal;
 import ui.FlxButton;
 import mobile.ui.FlxVirtualPad;
 import mobile.ui.Hitbox;
-import mobile.ui.Hitbox2; //OOOOOOOOOOOOMAGAWD HITBOX2?????? DOS MESMOS CRIADORES DE ZAPORUNGA SHARAPOVA 2????? OMAGAAAAAAAAAAAAAAAAAAAWD
+import mobile.ui.Hitbox2; // OOOOOOOOOOOOMAGAWD HITBOX2?????? DOS MESMOS CRIADORES DE ZAPORUNGA SHARAPOVA 2????? OMAGAAAAAAAAAAAAAAAAAAAWD
+
 #end
-
-class DefaultInputs{ //Então... Eu havia esquecido de um fator extremamente inportante do ClientPrefs... Ele literalmente salva TODOS
-					 //as variáveis, consequentemente, mesmo que o defaultKeys seja uma constante do tipo final, ele ainda é salvo de forma a ser recarregado depois.
-
+class DefaultInputs
+{ // Então... Eu havia esquecido de um fator extremamente inportante do ClientPrefs... Ele literalmente salva TODOS
+	// as variáveis, consequentemente, mesmo que o defaultKeys seja uma constante do tipo final, ele ainda é salvo de forma a ser recarregado depois.
 	// Controls
 	public static final defaultKeys:Map<String, Array<FlxKey>> = [
 		// Key Bind, Name for ControlsSubState
@@ -45,12 +45,12 @@ class DefaultInputs{ //Então... Eu havia esquecido de um fator extremamente inp
 	public static final defaultKeysGamepad:Map<String, Array<FlxGamepadInputID>> = [
 		// Key Bind, Name for ControlsSubState
 		/* LEFT_TRIGGER   = L2
-		   LEFT_SHOULDER  = L1
-		   RIGHT_TRIGGER  = R2
-		   RIGHT_SHOULDER = L1 - Guitar Hero/Clone Hero input mapping */
-		'note_left' => [FlxGamepadInputID.X,FlxGamepadInputID.DPAD_LEFT],
+			LEFT_SHOULDER  = L1
+			RIGHT_TRIGGER  = R2
+			RIGHT_SHOULDER = L1 - Guitar Hero/Clone Hero input mapping */
+		'note_left' => [FlxGamepadInputID.X, FlxGamepadInputID.DPAD_LEFT],
 		'note_down' => [FlxGamepadInputID.A, FlxGamepadInputID.DPAD_DOWN],
-		'note_space' => [FlxGamepadInputID.LEFT_STICK_CLICK, FlxGamepadInputID.RIGHT_STICK_CLICK], //Isso equivale a R3 e L3
+		'note_space' => [FlxGamepadInputID.LEFT_STICK_CLICK, FlxGamepadInputID.RIGHT_STICK_CLICK], // Isso equivale a R3 e L3
 		'note_up' => [FlxGamepadInputID.Y, FlxGamepadInputID.DPAD_UP],
 		'note_right' => [FlxGamepadInputID.B, FlxGamepadInputID.DPAD_RIGHT],
 		'ui_left' => [FlxGamepadInputID.DPAD_LEFT, FlxGamepadInputID.LEFT_STICK_DIGITAL_LEFT],
@@ -103,6 +103,9 @@ enum abstract Action(String) to String from String
 	var BACK = "back";
 	var PAUSE = "pause";
 	var RESET = "reset";
+	var VOLUME_UP = "volume_up";
+	var VOLUME_DOWN = "volume_down";
+	var VOLUME_MUTE = "volume_mute";
 }
 #else
 @:enum
@@ -139,6 +142,9 @@ abstract Action(String) to String from String
 	var BACK = "back";
 	var PAUSE = "pause";
 	var RESET = "reset";
+	var VOLUME_UP = "volume_up";
+	var VOLUME_DOWN = "volume_down";
+	var VOLUME_MUTE = "volume_mute";
 }
 #end
 
@@ -168,6 +174,9 @@ enum Control
 	ACCEPT;
 	BACK;
 	PAUSE;
+	VOLUME_UP;
+	VOLUME_DOWN;
+	VOLUME_MUTE;
 }
 
 enum KeyboardScheme
@@ -215,6 +224,9 @@ class Controls extends FlxActionSet
 	var _back = new FlxActionDigital(Action.BACK);
 	var _pause = new FlxActionDigital(Action.PAUSE);
 	var _reset = new FlxActionDigital(Action.RESET);
+	var _volume_up = new FlxActionDigital(Action.VOLUME_UP);
+	var _volume_down = new FlxActionDigital(Action.VOLUME_DOWN);
+	var _volume_mute = new FlxActionDigital(Action.VOLUME_MUTE);
 
 	#if (haxe >= "4.0.0")
 	var byName:Map<String, FlxActionDigital> = [];
@@ -380,6 +392,21 @@ class Controls extends FlxActionSet
 	inline function get_RESET()
 		return _reset.check();
 
+	public var VOLUME_UP(get, never):Bool;
+
+	inline function get_VOLUME_UP()
+		return _volume_up.check();
+
+	public var VOLUME_DOWN(get, never):Bool;
+
+	inline function get_VOLUME_DOWN()
+		return _volume_down.check();
+
+	public var VOLUME_MUTE(get, never):Bool;
+
+	inline function get_VOLUME_MUTE()
+		return _volume_mute.check();
+
 	#if (haxe >= "4.0.0")
 	public function new(name, scheme = None)
 	{
@@ -416,11 +443,14 @@ class Controls extends FlxActionSet
 		add(_back);
 		add(_pause);
 		add(_reset);
+		add(_volume_up);
+		add(_volume_down);
+		add(_volume_mute);
 
 		for (action in digitalActions)
 			byName[action.name] = action;
 
-		//setKeyboardScheme(scheme, false);
+		// setKeyboardScheme(scheme, false);
 	}
 	#else
 	public function new(name, scheme:KeyboardScheme = null)
@@ -458,10 +488,13 @@ class Controls extends FlxActionSet
 		add(_back);
 		add(_pause);
 		add(_reset);
+		add(_volume_up);
+		add(_volume_down);
+		add(_volume_mute);
 
 		for (action in digitalActions)
 			byName[action.name] = action;
-			
+
 		if (scheme == null)
 			scheme = None;
 		setKeyboardScheme(scheme, false);
@@ -470,43 +503,43 @@ class Controls extends FlxActionSet
 
 	#if mobileC
 	public var trackedinputsUI:Array<FlxActionInput> = [];
-	public var trackedinputsNOTES:Array<FlxActionInput> = [];	
+	public var trackedinputsNOTES:Array<FlxActionInput> = [];
 
-	public function addbuttonuNOTES(action:FlxActionDigital, button:FlxButton, state:FlxInputState) 
+	public function addbuttonuNOTES(action:FlxActionDigital, button:FlxButton, state:FlxInputState)
 	{
 		if (button == null)
 			return;
 		var input = new FlxActionInputDigitalIFlxInput(button, state);
 		trackedinputsNOTES.push(input);
-		
+
 		action.add(input);
 	}
-	
-	public function setHitBoxNOTES(hitbox:Hitbox) //Ok... aqui vai dar um mini trampo
+
+	public function setHitBoxNOTES(hitbox:Hitbox) // Ok... aqui vai dar um mini trampo
 	{
 		inline forEachBound(Control.NOTE_UP, (action, state) -> addbuttonuNOTES(action, hitbox.buttonUp, state));
 		inline forEachBound(Control.NOTE_DOWN, (action, state) -> addbuttonuNOTES(action, hitbox.buttonDown, state));
 		inline forEachBound(Control.NOTE_LEFT, (action, state) -> addbuttonuNOTES(action, hitbox.buttonLeft, state));
-		inline forEachBound(Control.NOTE_RIGHT, (action, state) -> addbuttonuNOTES(action, hitbox.buttonRight, state));	
+		inline forEachBound(Control.NOTE_RIGHT, (action, state) -> addbuttonuNOTES(action, hitbox.buttonRight, state));
 	}
 
-	public function setSpecialHitBoxNOTES(hitbox:Hitbox2) //Ok... aqui vai dar um mini trampo //Parece mentira
-		{
-			// Acho que por aqui tá safe já que tá tudo setado pro space certinho
-			inline forEachBound(Control.NOTE_UP, (action, state) -> addbuttonuNOTES(action, hitbox.buttonUp, state));
-			inline forEachBound(Control.NOTE_DOWN, (action, state) -> addbuttonuNOTES(action, hitbox.buttonDown, state));
-			inline forEachBound(Control.NOTE_SPACE, (action, state) -> addbuttonuNOTES(action, hitbox.buttonSpace, state));
-			inline forEachBound(Control.NOTE_LEFT, (action, state) -> addbuttonuNOTES(action, hitbox.buttonLeft, state));
-			inline forEachBound(Control.NOTE_RIGHT, (action, state) -> addbuttonuNOTES(action, hitbox.buttonRight, state));	
-		}
-	
-	public function setVirtualPadNOTES(virtualPad:FlxVirtualPad, ?DPad:FlxDPadMode, ?Action:FlxActionMode) 
+	public function setSpecialHitBoxNOTES(hitbox:Hitbox2) // Ok... aqui vai dar um mini trampo //Parece mentira
+	{
+		// Acho que por aqui tá safe já que tá tudo setado pro space certinho
+		inline forEachBound(Control.NOTE_UP, (action, state) -> addbuttonuNOTES(action, hitbox.buttonUp, state));
+		inline forEachBound(Control.NOTE_DOWN, (action, state) -> addbuttonuNOTES(action, hitbox.buttonDown, state));
+		inline forEachBound(Control.NOTE_SPACE, (action, state) -> addbuttonuNOTES(action, hitbox.buttonSpace, state));
+		inline forEachBound(Control.NOTE_LEFT, (action, state) -> addbuttonuNOTES(action, hitbox.buttonLeft, state));
+		inline forEachBound(Control.NOTE_RIGHT, (action, state) -> addbuttonuNOTES(action, hitbox.buttonRight, state));
+	}
+
+	public function setVirtualPadNOTES(virtualPad:FlxVirtualPad, ?DPad:FlxDPadMode, ?Action:FlxActionMode)
 	{
 		if (DPad == null)
 			DPad = NONE;
 		if (Action == null)
 			Action = NONE;
-		
+
 		switch (DPad)
 		{
 			case UP_DOWN:
@@ -524,7 +557,7 @@ class Controls extends FlxActionSet
 				inline forEachBound(Control.NOTE_DOWN, (action, state) -> addbuttonuNOTES(action, virtualPad.buttonDown, state));
 				inline forEachBound(Control.NOTE_LEFT, (action, state) -> addbuttonuNOTES(action, virtualPad.buttonLeft, state));
 				inline forEachBound(Control.NOTE_RIGHT, (action, state) -> addbuttonuNOTES(action, virtualPad.buttonRight, state));
-			
+
 			case NONE:
 		}
 
@@ -532,7 +565,7 @@ class Controls extends FlxActionSet
 		{
 			case A:
 				inline forEachBound(Control.ACCEPT, (action, state) -> addbuttonuNOTES(action, virtualPad.buttonA, state));
-            case B:
+			case B:
 				inline forEachBound(Control.BACK, (action, state) -> addbuttonuUI(action, virtualPad.buttonB, state));
 			case A_B:
 				inline forEachBound(Control.ACCEPT, (action, state) -> addbuttonuNOTES(action, virtualPad.buttonA, state));
@@ -550,32 +583,32 @@ class Controls extends FlxActionSet
 			case NONE:
 		}
 	}
-	
 
-	public function addbuttonuUI(action:FlxActionDigital, button:FlxButton, state:FlxInputState) {
+	public function addbuttonuUI(action:FlxActionDigital, button:FlxButton, state:FlxInputState)
+	{
 		if (button == null)
 			return;
 		var input = new FlxActionInputDigitalIFlxInput(button, state);
 		trackedinputsUI.push(input);
-		
+
 		action.add(input);
 	}
-	
-	public function setHitBoxUI(hitbox:Hitbox) 
+
+	public function setHitBoxUI(hitbox:Hitbox)
 	{
 		inline forEachBound(Control.UI_UP, (action, state) -> addbuttonuUI(action, hitbox.buttonUp, state));
 		inline forEachBound(Control.UI_DOWN, (action, state) -> addbuttonuUI(action, hitbox.buttonDown, state));
 		inline forEachBound(Control.UI_LEFT, (action, state) -> addbuttonuUI(action, hitbox.buttonLeft, state));
-		inline forEachBound(Control.UI_RIGHT, (action, state) -> addbuttonuUI(action, hitbox.buttonRight, state));	
+		inline forEachBound(Control.UI_RIGHT, (action, state) -> addbuttonuUI(action, hitbox.buttonRight, state));
 	}
-	
-	public function setVirtualPadUI(virtualPad:FlxVirtualPad, ?DPad:FlxDPadMode, ?Action:FlxActionMode) 
+
+	public function setVirtualPadUI(virtualPad:FlxVirtualPad, ?DPad:FlxDPadMode, ?Action:FlxActionMode)
 	{
 		if (DPad == null)
 			DPad = NONE;
 		if (Action == null)
 			Action = NONE;
-		
+
 		switch (DPad)
 		{
 			case UP_DOWN:
@@ -593,7 +626,7 @@ class Controls extends FlxActionSet
 				inline forEachBound(Control.UI_DOWN, (action, state) -> addbuttonuUI(action, virtualPad.buttonDown, state));
 				inline forEachBound(Control.UI_LEFT, (action, state) -> addbuttonuUI(action, virtualPad.buttonLeft, state));
 				inline forEachBound(Control.UI_RIGHT, (action, state) -> addbuttonuUI(action, virtualPad.buttonRight, state));
-			
+
 			case NONE:
 		}
 
@@ -601,7 +634,7 @@ class Controls extends FlxActionSet
 		{
 			case A:
 				inline forEachBound(Control.ACCEPT, (action, state) -> addbuttonuUI(action, virtualPad.buttonA, state));
-                        case B:
+			case B:
 				inline forEachBound(Control.BACK, (action, state) -> addbuttonuUI(action, virtualPad.buttonB, state));
 			case A_B:
 				inline forEachBound(Control.ACCEPT, (action, state) -> addbuttonuUI(action, virtualPad.buttonA, state));
@@ -615,17 +648,17 @@ class Controls extends FlxActionSet
 			case X_Y: // Nem X e nem Y devem ter ações definidas :thumbsup:
 
 			case D:
-				
+
 			case NONE:
 		}
 	}
-	
 
-	public function removeFlxInput(Tinputs) {
+	public function removeFlxInput(Tinputs)
+	{
 		for (action in this.digitalActions)
 		{
 			var i = action.inputs.length;
-			
+
 			while (i-- > 0)
 			{
 				var input = action.inputs[i];
@@ -636,7 +669,7 @@ class Controls extends FlxActionSet
 						action.remove(input);
 			}
 		}
-	}	
+	}
 	#end
 
 	override function update()
@@ -687,6 +720,9 @@ class Controls extends FlxActionSet
 			case BACK: _back;
 			case PAUSE: _pause;
 			case RESET: _reset;
+			case VOLUME_UP: _volume_up;
+			case VOLUME_DOWN: _volume_down;
+			case VOLUME_MUTE: _volume_mute;
 		}
 	}
 
@@ -750,6 +786,12 @@ class Controls extends FlxActionSet
 				func(_pause, JUST_PRESSED);
 			case RESET:
 				func(_reset, JUST_PRESSED);
+			case VOLUME_UP:
+				func(_volume_up, JUST_PRESSED);
+			case VOLUME_DOWN:
+				func(_volume_down, JUST_PRESSED);
+			case VOLUME_MUTE:
+				func(_volume_mute, JUST_PRESSED);
 		}
 	}
 
@@ -792,7 +834,7 @@ class Controls extends FlxActionSet
 			for (input in action.inputs)
 			{
 				if (device == null || isDevice(input, device))
-				byName[name].add(cast input);
+					byName[name].add(cast input);
 			}
 		}
 		#end
@@ -808,7 +850,7 @@ class Controls extends FlxActionSet
 				#else
 				for (gamepad in controls.gamepadsAdded)
 					if (gamepadsAdded.indexOf(gamepad) == -1)
-					  gamepadsAdded.push(gamepad);
+						gamepadsAdded.push(gamepad);
 				#end
 
 				mergeKeyboardScheme(controls.keyboardScheme);
@@ -845,13 +887,13 @@ class Controls extends FlxActionSet
 		inline forEachBound(control, (action, state) -> addGamepadKeys(action, keys, state));
 		#else
 		forEachBound(control, function(action, state) addGamepadKeys(action, keys, state));
-		#end	
+		#end
 	}
-	
+
 	inline static function addGamepadKeys(action:FlxActionDigital, keys:Array<FlxGamepadInputID>, state:FlxInputState)
 	{
 		for (key in keys)
-			if(key != NONE)
+			if (key != NONE)
 				action.addGamepad(key, state);
 	}
 
@@ -861,23 +903,24 @@ class Controls extends FlxActionSet
 		inline forEachBound(control, (action, state) -> addKeys(action, keys, state));
 		#else
 		forEachBound(control, function(action, state) addKeys(action, keys, state));
-		#end	
+		#end
 	}
-	
+
 	inline static function addKeys(action:FlxActionDigital, keys:Array<FlxKey>, state:FlxInputState)
 	{
 		for (key in keys)
-			if(key != NONE)
+			if (key != NONE)
 				action.addKey(key, state);
 	}
+
 	public function unbindKeys(control:Control, keys:Array<FlxKey>)
 	{
 		#if (haxe >= "4.0.0")
 		inline forEachBound(control, (action, _) -> removeKeys(action, keys));
 		#else
 		forEachBound(control, function(action, _) removeKeys(action, keys));
-		#end		
-	}	
+		#end
+	}
 
 	public function unbindGamepadKeys(control:Control, keys:Array<FlxGamepadInputID>)
 	{
@@ -885,8 +928,8 @@ class Controls extends FlxActionSet
 		inline forEachBound(control, (action, _) -> removeGamepadKeys(action, keys));
 		#else
 		forEachBound(control, function(action, _) removeGamepadKeys(action, keys));
-		#end		
-	}	
+		#end
+	}
 
 	static function removeGamepadKeys(action:FlxActionDigital, keys:Array<FlxGamepadInputID>)
 	{
@@ -898,7 +941,6 @@ class Controls extends FlxActionSet
 				action.remove(input);
 		}
 	}
-	
 
 	static function removeKeys(action:FlxActionDigital, keys:Array<FlxKey>)
 	{
@@ -922,12 +964,12 @@ class Controls extends FlxActionSet
 		keyboardScheme = scheme;
 		var keysMap = ClientPrefs.keyBinds;
 		var gamepadMap = ClientPrefs.keyBindsGamepad;
-		
+
 		#if (haxe >= "4.0.0")
 		switch (scheme)
 		{
 			case Solo:
-				//Teclado
+				// Teclado
 				inline bindKeys(Control.UI_UP, keysMap.get('ui_up'));
 				inline bindKeys(Control.UI_DOWN, keysMap.get('ui_down'));
 				inline bindKeys(Control.UI_LEFT, keysMap.get('ui_left'));
@@ -942,6 +984,10 @@ class Controls extends FlxActionSet
 				inline bindKeys(Control.BACK, keysMap.get('back'));
 				inline bindKeys(Control.PAUSE, keysMap.get('pause'));
 				inline bindKeys(Control.RESET, keysMap.get('restart'));
+
+				inline bindKeys(Control.VOLUME_UP, keysMap.get('volume_up'));
+				inline bindKeys(Control.VOLUME_DOWN, keysMap.get('volume_down'));
+				inline bindKeys(Control.VOLUME_MUTE, keysMap.get('volume_mute'));
 
 				// Gamepad
 				inline bindGamepadKeys(Control.UI_UP, gamepadMap.get('ui_up'));
@@ -959,6 +1005,9 @@ class Controls extends FlxActionSet
 				inline bindGamepadKeys(Control.PAUSE, gamepadMap.get('pause'));
 				inline bindGamepadKeys(Control.RESET, gamepadMap.get('restart'));
 
+				inline bindGamepadKeys(Control.VOLUME_UP, gamepadMap.get('volume_up'));
+				inline bindGamepadKeys(Control.VOLUME_DOWN, gamepadMap.get('volume_down'));
+				inline bindGamepadKeys(Control.VOLUME_MUTE, gamepadMap.get('volume_mute'));
 
 			case Duo(true):
 				inline bindKeys(Control.UI_UP, [W]);
@@ -974,6 +1023,7 @@ class Controls extends FlxActionSet
 				inline bindKeys(Control.BACK, [H, X]);
 				inline bindKeys(Control.PAUSE, [ONE]);
 				inline bindKeys(Control.RESET, [R]);
+
 			case Duo(false):
 				inline bindKeys(Control.UI_UP, [FlxKey.UP]);
 				inline bindKeys(Control.UI_DOWN, [FlxKey.DOWN]);
@@ -1059,7 +1109,7 @@ class Controls extends FlxActionSet
 	public function addGamepad(id:Int, ?buttonMap:Map<Control, Array<FlxGamepadInputID>>):Void
 	{
 		gamepadsAdded.push(id);
-		
+
 		#if (haxe >= "4.0.0")
 		for (control => buttons in buttonMap)
 			inline bindButtons(control, id, buttons);
@@ -1102,22 +1152,22 @@ class Controls extends FlxActionSet
 	{
 		#if !switch
 		addGamepadLiteral(id, [
-			Control.ACCEPT 		=> 		[A],
-			Control.BACK 		=> 		[B],
-			Control.UI_UP 		=> 		[DPAD_UP, LEFT_STICK_DIGITAL_UP],
-			Control.UI_DOWN 	=> 		[DPAD_DOWN, LEFT_STICK_DIGITAL_DOWN],
-			Control.UI_LEFT 	=> 		[DPAD_LEFT, LEFT_STICK_DIGITAL_LEFT],
-			Control.UI_RIGHT 	=> 		[DPAD_RIGHT, LEFT_STICK_DIGITAL_RIGHT],
-			Control.NOTE_UP 	=> 		[DPAD_UP, Y],
-			Control.NOTE_DOWN 	=> 		[DPAD_DOWN, A],
-			Control.NOTE_LEFT 	=> 		[DPAD_LEFT, X],
-			Control.NOTE_RIGHT 	=> 		[DPAD_RIGHT, B],
-			Control.PAUSE 		=> 		[START],
-			Control.RESET 		=> 		[GUIDE] //Guide = Select
+			Control.ACCEPT => [A],
+			Control.BACK => [B],
+			Control.UI_UP => [DPAD_UP, LEFT_STICK_DIGITAL_UP],
+			Control.UI_DOWN => [DPAD_DOWN, LEFT_STICK_DIGITAL_DOWN],
+			Control.UI_LEFT => [DPAD_LEFT, LEFT_STICK_DIGITAL_LEFT],
+			Control.UI_RIGHT => [DPAD_RIGHT, LEFT_STICK_DIGITAL_RIGHT],
+			Control.NOTE_UP => [DPAD_UP, Y],
+			Control.NOTE_DOWN => [DPAD_DOWN, A],
+			Control.NOTE_LEFT => [DPAD_LEFT, X],
+			Control.NOTE_RIGHT => [DPAD_RIGHT, B],
+			Control.PAUSE => [START],
+			Control.RESET => [GUIDE] // Guide = Select
 		]);
 		#else
 		addGamepadLiteral(id, [
-			//Swap A and B for switch
+			// Swap A and B for switch
 			Control.ACCEPT => [B],
 			Control.BACK => [A],
 			Control.UI_UP => [DPAD_UP, LEFT_STICK_DIGITAL_UP, RIGHT_STICK_DIGITAL_UP],
@@ -1130,7 +1180,7 @@ class Controls extends FlxActionSet
 			Control.NOTE_LEFT => [DPAD_LEFT, LEFT_STICK_DIGITAL_LEFT, RIGHT_STICK_DIGITAL_LEFT],
 			Control.NOTE_RIGHT => [DPAD_RIGHT, LEFT_STICK_DIGITAL_RIGHT, RIGHT_STICK_DIGITAL_RIGHT],
 			Control.PAUSE => [START],
-			//Swap Y and X for switch
+			// Swap Y and X for switch
 			Control.RESET => [Y],
 		]);
 		#end
@@ -1227,167 +1277,202 @@ class Controls extends FlxActionSet
 		return input.device == GAMEPAD && (deviceID == FlxInputDeviceID.ALL || input.deviceID == deviceID);
 	}
 
-	public static function get_ANY():Bool {
-		if(FlxG.keys.justReleased.ANY || FlxG.gamepads.anyButton())
+	public static function get_ANY():Bool
+	{
+		if (FlxG.keys.justReleased.ANY || FlxG.gamepads.anyButton())
 			return true;
 		return false;
 	}
 }
 
-class InputFormatter {
-	public static function getKeyNameGamepad(key:FlxGamepadInputID):String {
-		switch (key) {
-			case DPAD_LEFT: return "dpad_left";
-			case DPAD_RIGHT: return "dpad_right";
-			case DPAD_UP: return "dpad_up";
-			case DPAD_DOWN: return "dpad_down";
-			case BACK: return "select";
-			case START: return "start";
-			case A: return "button_down";
-			case B: return "button_right";
-			case X: return "button_left";
-			case Y: return "button_up";
-			case GUIDE: return "guide";
-			case LEFT_SHOULDER: return "l1";
-			case LEFT_TRIGGER: return "l2";
-			case RIGHT_SHOULDER: return "r1";
-			case RIGHT_TRIGGER: return "r2";
-			case LEFT_STICK_DIGITAL_DOWN: return "left_ana_down"; // TU NÃO ACHO QUE EU IA ESCREVER OUTRA COISA AQUI NÉ?
-			case LEFT_STICK_DIGITAL_UP: return "left_ana_up";
-			case LEFT_STICK_DIGITAL_RIGHT: return "left_ana_right";
-			case LEFT_STICK_DIGITAL_LEFT: return "left_ana_left";
-			case RIGHT_STICK_DIGITAL_DOWN: return "right_ana_down";
-			case RIGHT_STICK_DIGITAL_UP: return "right_ana_up";
-			case RIGHT_STICK_DIGITAL_RIGHT: return "right_ana_right";
-			case RIGHT_STICK_DIGITAL_LEFT: return "right_ana_left";
-			case RIGHT_STICK_CLICK: return "right_ana_click";
-			case LEFT_STICK_CLICK: return "left_ana_click";
-			case NONE: return '---'; // A.K.A. o que tu tá fazendo com teu controle mano?
-				
+class InputFormatter
+{
+	public static function getKeyNameGamepad(key:FlxGamepadInputID):String
+	{
+		switch (key)
+		{
+			case DPAD_LEFT:
+				return "dpad_left";
+			case DPAD_RIGHT:
+				return "dpad_right";
+			case DPAD_UP:
+				return "dpad_up";
+			case DPAD_DOWN:
+				return "dpad_down";
+			case BACK:
+				return "select";
+			case START:
+				return "start";
+			case A:
+				return "button_down";
+			case B:
+				return "button_right";
+			case X:
+				return "button_left";
+			case Y:
+				return "button_up";
+			case GUIDE:
+				return "guide";
+			case LEFT_SHOULDER:
+				return "l1";
+			case LEFT_TRIGGER:
+				return "l2";
+			case RIGHT_SHOULDER:
+				return "r1";
+			case RIGHT_TRIGGER:
+				return "r2";
+			case LEFT_STICK_DIGITAL_DOWN:
+				return "left_ana_down"; // TU NÃO ACHO QUE EU IA ESCREVER OUTRA COISA AQUI NÉ?
+			case LEFT_STICK_DIGITAL_UP:
+				return "left_ana_up";
+			case LEFT_STICK_DIGITAL_RIGHT:
+				return "left_ana_right";
+			case LEFT_STICK_DIGITAL_LEFT:
+				return "left_ana_left";
+			case RIGHT_STICK_DIGITAL_DOWN:
+				return "right_ana_down";
+			case RIGHT_STICK_DIGITAL_UP:
+				return "right_ana_up";
+			case RIGHT_STICK_DIGITAL_RIGHT:
+				return "right_ana_right";
+			case RIGHT_STICK_DIGITAL_LEFT:
+				return "right_ana_left";
+			case RIGHT_STICK_CLICK:
+				return "right_ana_click";
+			case LEFT_STICK_CLICK:
+				return "left_ana_click";
+			case NONE:
+				return '---'; // A.K.A. o que tu tá fazendo com teu controle mano?
+
 			default:
 				var label:String = '' + key;
-				if(label.toLowerCase() == 'null') return '---';
+				if (label.toLowerCase() == 'null')
+					return '---';
 				return label.toLowerCase(); // por via das duvidas também...
 		}
 	}
-	public static function getKeyName(key:FlxKey):String {
-			switch (key) {
-				case BACKSPACE:
-					return "bckspc";
-				case ENTER:
-					return "enter";
-				case CONTROL:
-					return "ctrl";
-				case ALT:
-					return "alt";
-				case CAPSLOCK:
-					return "caps";
-				case INSERT:
-					return "insert";
-				case END:
-					return "end";
-				case PAGEUP:
-					return "pgup";
-				case PAGEDOWN:
-					return "pgdown";
-				case ZERO | NUMPADZERO:
-					return "0";
-				case ONE | NUMPADONE:
-					return "1";
-				case TWO | NUMPADTWO:
-					return "2";
-				case THREE | NUMPADTHREE:
-					return "3";
-				case FOUR | NUMPADFOUR:
-					return "4";
-				case FIVE | NUMPADFIVE:
-					return "5";
-				case SIX | NUMPADSIX:
-					return "6";
-				case SEVEN | NUMPADSEVEN:
-					return "7";
-				case EIGHT | NUMPADEIGHT:
-					return "8";
-				case NINE | NUMPADNINE:
-					return "9";
-				case F1:
-					return "f1";
-				case F2:
-					return "f2";
-				case F3:
-					return "f3";
-				case F4:
-					return "f4";
-				case F5:
-					return "f5";
-				case F6:
-					return "f6";
-				case F7:
-					return "f7";
-				case F8:
-					return "f8";
-				case F9:
-					return "f9";
-				case F10:
-					return "f10";
-				case F11:
-					return "f11";
-				case F12:
-					return "f12";
-				case SHIFT:
-					return "shift";
-				case SPACE:
-					return "space";
-				case NUMPADMULTIPLY:
-					return "multiply";
-				case TAB:
-					return "tab";
-				case NUMPADPLUS | PLUS:
-					return "plus";
-				case NUMPADMINUS | MINUS:
-					return "minus";
-				case SEMICOLON:
-					return ";";
-				case COMMA:
-					return "less";
-				case PERIOD | NUMPADPERIOD:
-					return "more";
-				case GRAVEACCENT:
-					return "Tilda_Key_Dark";
-				//case SLASH:
-				//	return "/";
-				case DELETE:
-					return "del";
-				case ESCAPE:
-					return "escape";
-				case HOME:
-					return "homem";
-				case LBRACKET:
-					return "[";
-				case BACKSLASH:
-					return "backslash";
-				case RBRACKET:
-					return "]";
-				case QUOTE:
-					return "quote";
-				case PRINTSCREEN:
-					return "prtscrn";
-				case NONE:
+
+	public static function getKeyName(key:FlxKey):String
+	{
+		switch (key)
+		{
+			case BACKSPACE:
+				return "bckspc";
+			case ENTER:
+				return "enter";
+			case CONTROL:
+				return "ctrl";
+			case ALT:
+				return "alt";
+			case CAPSLOCK:
+				return "caps";
+			case INSERT:
+				return "insert";
+			case END:
+				return "end";
+			case PAGEUP:
+				return "pgup";
+			case PAGEDOWN:
+				return "pgdown";
+			case ZERO | NUMPADZERO:
+				return "0";
+			case ONE | NUMPADONE:
+				return "1";
+			case TWO | NUMPADTWO:
+				return "2";
+			case THREE | NUMPADTHREE:
+				return "3";
+			case FOUR | NUMPADFOUR:
+				return "4";
+			case FIVE | NUMPADFIVE:
+				return "5";
+			case SIX | NUMPADSIX:
+				return "6";
+			case SEVEN | NUMPADSEVEN:
+				return "7";
+			case EIGHT | NUMPADEIGHT:
+				return "8";
+			case NINE | NUMPADNINE:
+				return "9";
+			case F1:
+				return "f1";
+			case F2:
+				return "f2";
+			case F3:
+				return "f3";
+			case F4:
+				return "f4";
+			case F5:
+				return "f5";
+			case F6:
+				return "f6";
+			case F7:
+				return "f7";
+			case F8:
+				return "f8";
+			case F9:
+				return "f9";
+			case F10:
+				return "f10";
+			case F11:
+				return "f11";
+			case F12:
+				return "f12";
+			case SHIFT:
+				return "shift";
+			case SPACE:
+				return "space";
+			case NUMPADMULTIPLY:
+				return "multiply";
+			case TAB:
+				return "tab";
+			case NUMPADPLUS | PLUS:
+				return "plus";
+			case NUMPADMINUS | MINUS:
+				return "minus";
+			case SEMICOLON:
+				return ";";
+			case COMMA:
+				return "less";
+			case PERIOD | NUMPADPERIOD:
+				return "more";
+			case GRAVEACCENT:
+				return "Tilda_Key_Dark";
+			// case SLASH:
+			//	return "/";
+			case DELETE:
+				return "del";
+			case ESCAPE:
+				return "escape";
+			case HOME:
+				return "homem";
+			case LBRACKET:
+				return "[";
+			case BACKSLASH:
+				return "backslash";
+			case RBRACKET:
+				return "]";
+			case QUOTE:
+				return "quote";
+			case PRINTSCREEN:
+				return "prtscrn";
+			case NONE:
+				return '---';
+			default:
+				var label:String = '' + key;
+				if (label.toLowerCase() == 'null')
 					return '---';
-				default:
-					var label:String = '' + key;
-					if(label.toLowerCase() == 'null') return '---';
-					return label.toLowerCase(); // denovo... eu nao faco ideia do que tá acontecendo aqui mas ele tá procurando por isso em uppercase.
-			}
+				return label.toLowerCase(); // denovo... eu nao faco ideia do que tá acontecendo aqui mas ele tá procurando por isso em uppercase.
 		}
+	}
 }
 
 class PlayerSettings
 {
 	static public var numPlayers(default, null) = 0;
 	static public var numAvatars(default, null) = 0;
-	static public var player1(default, null):PlayerSettings=new PlayerSettings(0, KeyboardScheme.Solo);
-	static public var player2(default, null):PlayerSettings=new PlayerSettings(0, KeyboardScheme.Solo);
+	static public var player1(default, null):PlayerSettings = new PlayerSettings(0, KeyboardScheme.Solo);
+	static public var player2(default, null):PlayerSettings = new PlayerSettings(0, KeyboardScheme.Solo);
 
 	#if (haxe >= "4.0.0")
 	static public final onAvatarAdd = new FlxTypedSignal<PlayerSettings->Void>();

@@ -30,7 +30,7 @@ class MenuHistoria extends MusicBeatSubstate
 {
 	public static var weekCompleted:Map<String, Bool> = new Map<String, Bool>();
 
-	var vhsSom:FlxSound; //usar isso daqui provavelmente deve evitar alguma coisa... enfim, copiei o Silver
+	var vhsSom:FlxSound; // usar isso daqui provavelmente deve evitar alguma coisa... enfim, copiei o Silver
 
 	var subindo:Bool = true;
 	var canceltweens:Bool = false;
@@ -40,8 +40,6 @@ class MenuHistoria extends MusicBeatSubstate
 
 	public static var modifiersOpened:Bool = false;
 
-
-	
 	public var camAchievement:FlxCamera;
 
 	public static var dapreselected:String = '';
@@ -72,7 +70,7 @@ class MenuHistoria extends MusicBeatSubstate
 
 	var intendedMultiplier:Float = 1;
 	var lerpMultiplier:Float = 1;
-	
+
 	var intendedScore:Int = 0;
 	var lerpScore:Int = 0;
 
@@ -82,16 +80,19 @@ class MenuHistoria extends MusicBeatSubstate
 
 	var skipFirstTrans:Bool = false;
 
-	public override function new(?skipFirstTrans:Bool = false) {
+	public override function new(?skipFirstTrans:Bool = false)
+	{
 		this.skipFirstTrans = skipFirstTrans;
 
 		super();
 	}
 
-
 	override function create()
 	{
-		if(instance == null){instance=this;}
+		if (instance == null)
+		{
+			instance = this;
+		}
 		FlxTransitionableState.skipNextTransOut = true;
 		applySave();
 		update_rpc = true;
@@ -119,7 +120,6 @@ class MenuHistoria extends MusicBeatSubstate
 			curSelected = 0;
 		persistentUpdate = persistentDraw = true;
 
-		
 		camAchievement = new FlxCamera();
 		camAchievement.bgColor.alpha = 0;
 		FlxG.cameras.add(camAchievement, false);
@@ -144,22 +144,22 @@ class MenuHistoria extends MusicBeatSubstate
 		blackLock = new FlxSprite().makeGraphic(FlxG.width, FlxG.height, FlxColor.BLACK);
 		blackLock.alpha = 0;
 
-		numText = new FlxText(FlxG.width - 225, FlxG.height-690, 200);
+		numText = new FlxText(FlxG.width - 225, FlxG.height - 690, 200);
 		numText.setFormat(Paths.font("sonic-cd-menu-font.ttf"), 25, FlxColor.WHITE, RIGHT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		numText.borderSize = 2;
-		numText.text = Std.string(curSelected+1)+"/"+Std.string(musicas.length);
+		numText.text = Std.string(curSelected + 1) + "/" + Std.string(musicas.length);
 		numText.updateHitbox();
-		numText.alpha=0;
+		numText.alpha = 0;
 
-		highscoreText = new FlxText(FlxG.width -1250, FlxG.height -690, 600);
+		highscoreText = new FlxText(FlxG.width - 1250, FlxG.height - 690, 600);
 		highscoreText.setFormat(Paths.font("sonic-cd-menu-font.ttf"), 25, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		highscoreText.borderSize = 2;
-		highscoreText.text = Linguagem.LangUtil.getString("label_high_score", "data")+ " \n0";
+		highscoreText.text = Linguagem.LangUtil.getString("label_high_score", "data") + " \n0";
 		highscoreText.updateHitbox();
-		highscoreText.alpha=0;
+		highscoreText.alpha = 0;
 
 		var leText:String = "Aperte " + #if desktop "CTRL" #else "Y" #end + " para abrir o menu de modifiers.";
-		//space ou algum outro botão ainda a ser programado para ouvir uma prévia da musica.
+		// space ou algum outro botão ainda a ser programado para ouvir uma prévia da musica.
 		var text:FlxText = new FlxText(-200 - 578 + 753, FlxG.height - 40, FlxG.width, leText, 18);
 		text.setFormat(Paths.font("vcr.ttf"), 24, FlxColor.WHITE, RIGHT);
 		text.scrollFactor.set();
@@ -170,7 +170,7 @@ class MenuHistoria extends MusicBeatSubstate
 		add(textoSprite);
 		add(numText);
 		add(highscoreText);
-		//add(text);
+		// add(text);
 		add(blackLock);
 		add(lockSprite);
 
@@ -194,16 +194,19 @@ class MenuHistoria extends MusicBeatSubstate
 			flixel.tweens.FlxTween.tween(blackLock, {alpha: 0}, 0.25, {ease: flixel.tweens.FlxEase.expoInOut});
 		}
 		super.create();
-		
-		new FlxTimer().start(2, function(tmr:FlxTimer) {
-            canOpenModifiers = true;
+
+		new FlxTimer().start(2, function(tmr:FlxTimer)
+		{
+			canOpenModifiers = true;
 		});
 	}
 
-	function test_unlock(achieve:String){
+	function test_unlock(achieve:String)
+	{
 		#if ACHIEVEMENTS_ALLOWED
 		var achieveID:Int = Achievements.getAchievementIndex(achieve);
-		if(!Achievements.isAchievementUnlocked(Achievements.achievementsStuff[achieveID][0])) { //It's a friday night. WEEEEEEEEEEEEEEEEEE
+		if (!Achievements.isAchievementUnlocked(Achievements.achievementsStuff[achieveID][0]))
+		{ // It's a friday night. WEEEEEEEEEEEEEEEEEE
 			ClientPrefs.achievementsMap.set(Achievements.achievementsStuff[achieveID][0], true);
 			giveAchievement(achieve);
 			ClientPrefs.save();
@@ -213,18 +216,19 @@ class MenuHistoria extends MusicBeatSubstate
 	}
 
 	public function closeModifiers(substate:MusicBeatSubstate)
-		{
-			modifiersOpened = false;
-			substate.close();
-			update_rpc = true;
-		}
+	{
+		modifiersOpened = false;
+		substate.close();
+		update_rpc = true;
+	}
 
 	#if ACHIEVEMENTS_ALLOWED
 	// Unlocks "Freaky on a Friday Night" achievement
-	function giveAchievement(achievementname) {
+	function giveAchievement(achievementname)
+	{
 		add(new AchievementObject(achievementname, camAchievement));
 		GlobalSoundManager.play(confirmMenu);
-		trace('Giving achievement '+ achievementname);
+		trace('Giving achievement ' + achievementname);
 	}
 	#end
 
@@ -269,25 +273,32 @@ class MenuHistoria extends MusicBeatSubstate
 		#if rpc
 		if (!selectedWeek && update_rpc)
 		{
-			DiscordClient.changePresence(Linguagem.LangUtil.getString("rpc_story_mode_normal","rpc")+" ", 
-			Linguagem.LangUtil.getString("rpc_week_label_"+dapreselected.toLowerCase(),"rpc"), null);
+			DiscordClient.changePresence(Linguagem.LangUtil.getString("rpc_story_mode_normal", "rpc") + " ",
+				Linguagem.LangUtil.getString("rpc_week_label_" + dapreselected.toLowerCase(), "rpc"), null);
 		}
 		#end
 
 		/*trace("APERTAVEL:"+apertavel);
-		trace("MODIFIERS OPENED:"+modifiersOpened);*/
+			trace("MODIFIERS OPENED:"+modifiersOpened); */
 		lerpMultiplier = FlxMath.lerp(lerpMultiplier, intendedMultiplier, CoolUtil.boundTo(elapsed * 12, 0, 2));
 		lerpScore = Math.floor(FlxMath.lerp(lerpScore, intendedScore, CoolUtil.boundTo(elapsed * 24, 0, 1)));
-		highscoreText.text = Linguagem.LangUtil.getString("label_high_score", "data")+" \n"+ ( ProgressionUtil.terminouTudo() ? Math.round(lerpMultiplier*100)/100+  "X " : "") +Std.string(lerpScore);
+		highscoreText.text = Linguagem.LangUtil.getString("label_high_score", "data")
+			+ " \n"
+			+ (ProgressionUtil.terminouTudo() ? Math.round(lerpMultiplier * 100) / 100 + "X " : "")
+			+ Std.string(lerpScore);
 
 		if (Math.abs(lerpMultiplier - intendedMultiplier) <= 0.001)
 			lerpMultiplier = intendedMultiplier;
 
 		if (textoSpriteTweens != null)
 			textoSpriteTweens.active = true;
-		var crossplataforma = #if desktop FlxG.keys.justPressed.CONTROL #elseif mobileC (mobile.ui.FlxVirtualPad.instance != null && mobile.ui.FlxVirtualPad.instance.buttonY != null && mobile.ui.FlxVirtualPad.instance.buttonY.justPressed) #end;
+		var crossplataforma = #if desktop FlxG.keys.justPressed.CONTROL #elseif mobileC(mobile.ui.FlxVirtualPad.instance != null
+			&& mobile.ui.FlxVirtualPad.instance.buttonY != null
+			&& mobile.ui.FlxVirtualPad.instance.buttonY.justPressed) #end || GamepadUtil.checkGamepadPressedButton(3);
 
-		if(crossplataforma && !modifiersOpened && !movedBack && !selectedWeek && canOpenModifiers && MainMenuStateMobile.passouCY #if !debug && ProgressionUtil.terminouTudo() #end) {
+		if (crossplataforma && !modifiersOpened && !movedBack && !selectedWeek && canOpenModifiers && MainMenuStateMobile.passouCY #if !debug
+			&& ProgressionUtil.terminouTudo() #end)
+		{
 			modifiersOpened = true;
 			update_rpc = false;
 			openSubState(new modifiers.ModifiersMenuState(false));
@@ -295,11 +306,13 @@ class MenuHistoria extends MusicBeatSubstate
 
 		if (!movedBack && !selectedWeek && !modifiersOpened)
 		{
-			if (Main.getMouseVisibility()){
-				//Deixar só pro mobile depois
+			if (Main.getMouseVisibility())
+			{
+				// Deixar só pro mobile depois
 				#if desktop
-				if(FlxG.mouse.wheel != 0 && apertavel){
-					changeSong(CoolUtil.mathClamp(FlxG.mouse.wheel,-1,1), CoolUtil.mathClamp(FlxG.mouse.wheel,-1,1)==-1);
+				if (FlxG.mouse.wheel != 0 && apertavel)
+				{
+					changeSong(CoolUtil.mathClamp(FlxG.mouse.wheel, -1, 1), CoolUtil.mathClamp(FlxG.mouse.wheel, -1, 1) == -1);
 					GlobalSoundManager.play(scrollMenu);
 				}
 				#end
@@ -393,12 +406,10 @@ class MenuHistoria extends MusicBeatSubstate
 				selectSong(false);
 			}
 			#end
-
 		}
 
 		super.update(elapsed);
 	}
-
 	private function stopPreviewVocals():Void
 	{
 		if (vocals == null)
@@ -465,8 +476,7 @@ class MenuHistoria extends MusicBeatSubstate
 		FreeplayState.justread = musicas[curSelected];
 		PlayState.isStoryMode = false;
 		PlayState.modohistoria = true;
-		if (nombres[curSelected].toLowerCase() != 'controle'
-			&& nombres[curSelected] != 'Cross Console Clash')
+		if (nombres[curSelected].toLowerCase() != 'controle' && nombres[curSelected] != 'Cross Console Clash')
 		{
 			MenuPreHistoria.old_bg.alpha = 0;
 			bgSprite.alpha = 0;
@@ -540,7 +550,7 @@ class MenuHistoria extends MusicBeatSubstate
 		else if (nombres[curSelected].toLowerCase() == 'cross console clash')
 		{
 			#if rpc
-			DiscordClient.changePresence(Linguagem.LangUtil.getString("rpc_story_mode_ccc","rpc"), "Cross Console Clash", null);
+			DiscordClient.changePresence(Linguagem.LangUtil.getString("rpc_story_mode_ccc", "rpc"), "Cross Console Clash", null);
 			#end
 			naopodevoltar = true;
 			apertavel = false;
@@ -604,7 +614,7 @@ class MenuHistoria extends MusicBeatSubstate
 					ease: FlxEase.expoInOut,
 					onComplete: function(twn:FlxTween)
 					{
-						textoSprite.loadGraphic(check_locale(pasta,  musicas[curSelected]));
+						textoSprite.loadGraphic(check_locale(pasta, musicas[curSelected]));
 						textoSprite.updateHitbox();
 						textoSprite.screenCenter(X);
 						tweenpracima();
@@ -615,9 +625,10 @@ class MenuHistoria extends MusicBeatSubstate
 			}
 		});
 		var songLowerCase:String = Paths.formatToSongPath(musicas[curSelected]);
-		highscoreText.text = "HIGHSCORE: \n"+Std.string(Highscore.getScore(songLowerCase, 2));
+		highscoreText.text = "HIGHSCORE: \n" + Std.string(Highscore.getScore(songLowerCase, 2));
 
-		if (onComplete != null) onComplete();
+		if (onComplete != null)
+			onComplete();
 	}
 
 	public function changeSong(change:Int = 0, side:Bool = false, ?skipTrans:Bool = false):Void
@@ -631,7 +642,7 @@ class MenuHistoria extends MusicBeatSubstate
 		var songLowerCase:String = Paths.formatToSongPath(musicas[curSelected]);
 		intendedScore = Highscore.getScore(songLowerCase, 2);
 		intendedMultiplier = Highscore.getMultiplier(songLowerCase, 2);
-		numText.text = Std.string(curSelected+1)+"/"+Std.string(musicas.length);
+		numText.text = Std.string(curSelected + 1) + "/" + Std.string(musicas.length);
 
 		var leWeek:WeekData = WeekData.weeksLoaded.get(dapreselected);
 		WeekData.setDirectoryFromWeek(leWeek);
@@ -674,7 +685,8 @@ class MenuHistoria extends MusicBeatSubstate
 
 		var curtimer:Float = skipTrans ? 0.001 : 0.3;
 
-		if (skipTrans) {
+		if (skipTrans)
+		{
 			bgSprite.alpha = 1;
 			pastbgSprite.alpha = 0;
 		}
@@ -709,7 +721,7 @@ class MenuHistoria extends MusicBeatSubstate
 				ease: FlxEase.expoIn,
 				onComplete: function(twn:FlxTween)
 				{
-					textoSprite.loadGraphic(check_locale(assetName,  musicas[curSelected]));
+					textoSprite.loadGraphic(check_locale(assetName, musicas[curSelected]));
 					textoSprite.updateHitbox();
 					textoSprite.x = FlxG.width + textoSprite.width;
 					FlxTween.tween(textoSprite, {x: ((FlxG.width - textoSprite.width) / 2)}, curtimer, {ease: FlxEase.expoInOut});
@@ -739,7 +751,7 @@ class MenuHistoria extends MusicBeatSubstate
 				ease: FlxEase.expoIn,
 				onComplete: function(twn:FlxTween)
 				{
-					textoSprite.loadGraphic(check_locale(assetName,  musicas[curSelected]));
+					textoSprite.loadGraphic(check_locale(assetName, musicas[curSelected]));
 					textoSprite.updateHitbox();
 					textoSprite.x = 0 - textoSprite.width;
 					FlxTween.tween(textoSprite, {x: ((FlxG.width - textoSprite.width) / 2)}, curtimer, {ease: FlxEase.expoInOut});
@@ -780,17 +792,20 @@ class MenuHistoria extends MusicBeatSubstate
 
 	private function check_locale(assetName:String, key:String):FlxGraphic
 	{
-		if (OpenFlAssets.exists(Paths.imagechecker("scrolling/scroll-" + assetName + "/scroll-" + key.toLowerCase() + " (txt)",'locales',true)))
+		if (OpenFlAssets.exists(Paths.imagechecker("scrolling/scroll-" + assetName + "/scroll-" + key.toLowerCase() + " (txt)", 'locales', true)))
 		{ // anti crashing moment
-			return Paths.image("scrolling/scroll-" + assetName + "/scroll-" + key.toLowerCase() + " (txt)",'locales',true,true);
-		}else
+			return Paths.image("scrolling/scroll-" + assetName + "/scroll-" + key.toLowerCase() + " (txt)", 'locales', true, true);
+		}
+		else
 			return Paths.image("scrolling/scroll-" + assetName + "/scroll-" + key.toLowerCase() + " (txt)");
 	}
 
-	public function returnFromCCC(){
+	public function returnFromCCC()
+	{
 		PlayState.modohistoria = false;
 		stopspamming = false;
-		entrada(function() {
+		entrada(function()
+		{
 			naopodevoltar = false;
 			apertavel = true;
 			persistentUpdate = true;
