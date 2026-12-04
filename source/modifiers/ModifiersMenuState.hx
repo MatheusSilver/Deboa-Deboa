@@ -1,232 +1,215 @@
 package modifiers;
 
-import cpp.abi.Abi;
-import flixel.ui.FlxSpriteButton;
 import ui.FlxButton;
-import flixel.FlxSubState;
-#if rpc
-import Discord.DiscordClient;
-#end
-import modifiers.ModifiersManager;
-import flixel.FlxG;
-import flixel.FlxSprite;
-import flixel.group.FlxGroup.FlxTypedGroup;
-import flixel.text.FlxText;
+import flixel.util.FlxTimer;
 import flixel.util.FlxColor;
-import flixel.util.FlxTimer;
 import flixel.group.FlxSpriteGroup;
-import flixel.FlxCamera;
-import openfl.utils.Assets as OpenFlAssets;
-import flixel.math.FlxMath;
-import flixel.tweens.FlxEase;
 import flixel.tweens.FlxTween;
-import flixel.util.FlxTimer;
-import ui.FakeMouse;
+import flixel.tweens.FlxEase;
+import flixel.FlxSprite;
+import flixel.FlxG;
+import flixel.text.FlxText;
 
-
-using StringTools;
-
-class ModifiersMenuState extends MusicBeatSubstate
-{
+class ModifiersMenuState extends MusicBeatSubstate {
+    var bg:FlxSprite;
+    var panel:FlxSprite;
+    var upper_bar:FlxSprite;
+    var lower_bar:FlxSprite;
+    var help:FlxButton;
 
     public var buttons:Array<ModifierButton> = [];
-    var currentButton:ModifierButton;
+    public var current_button:FlxSprite;
+    var current_button_id:Int = -1;
 
-    var bg:FlxSprite;
-    var faixa:FlxSprite;
-    public var text:FlxText;
-    public var textMultiplier:FlxText;
-    var textBG:FlxSprite;
+    // Mudar isso não quebra o menu ao menos que seja um valor muito alto.
+    // Isso mexe com o espaçamento das colunas e linhas.
+    public static final botoes_tamanho:Int = 100;
 
-    var pontosMulti:Float = 1.00;
-    var pontosMultiLerp:Float = 1.00;
+    var modifier_title:FlxText;
+    var modifier_desc:FlxText;
 
-    var faixaY:Float;
+    public function new() {
+        super();
 
-    var canClick:Bool = false;
-
-    var isFreeplay:Bool = false;
-
-    var fakeMouse:FakeMouse;
-
-	var mouseAntes:Bool = true;
-
-	public function new(isFreeplay:Bool)
-	{
-		super();
-        this.isFreeplay = isFreeplay;
-        
-        mouseAntes = Main.mouse_allowed;
-        Main.mouse_allowed = true;
-        #if rpc
-		// Updating Discord Rich Presence
-		DiscordClient.changePresence(Linguagem.LangUtil.getString("rpc_modifiers", "rpc"), null);
-		#end
-
-        bg = new FlxSprite(0,0).loadGraphic(Paths.image("modifiers/bg"));
+        bg = new FlxSprite().loadGraphic(Paths.image('modifiers/bg', 'preload'));
         bg.antialiasing = ClientPrefs.globalAntialiasing;
-        //bg = new FlxSprite(0,0).makeGraphic(1,1, FlxColor.BLACK);
-        //bg.setGraphicSize(FlxG.stage.width, FlxG.stage.height);
-        bg.screenCenter(XY);
-        bg.alpha = 0;
+        bg.moves = false;
         add(bg);
 
-        faixa = new FlxSprite(0,0).loadGraphic(Paths.image("modifiers/faixa"));
-        faixa.antialiasing = ClientPrefs.globalAntialiasing;
-        faixa.screenCenter(XY);
-        faixa.y-=25;
-        faixaY = faixa.y;
-        faixa.alpha = 0;
-        faixa.y = 720;
-        add(faixa);
+        upper_bar = new FlxSprite(0, 0).makeGraphic(FlxG.width, 50, FlxColor.BLACK);
+        lower_bar = new FlxSprite(0, 0).makeGraphic(FlxG.width, 50, FlxColor.BLACK);
+		upper_bar.setPosition(0, -upper_bar.height);
+		lower_bar.setPosition(0, FlxG.height);
+		add(upper_bar);
+		add(lower_bar);
 
-        textBG = new FlxSprite(0, FlxG.height - 26).makeGraphic(FlxG.width, 26, 0xFF000000);
-        textBG.alpha=0;
-		add(textBG);
+        panel = new FlxSprite().loadGraphic(Paths.image('modifiers/panel', 'preload'));
+        panel.antialiasing = ClientPrefs.globalAntialiasing;
+        panel.moves = false;
+        panel.x = (FlxG.width / 2) + (panel.width / 2); // haha matematica
+        panel.y -= panel.height;
+        panel.alpha = 0.7;
+        add(panel);
 
-		text = new FlxText(textBG.x, textBG.y + 4, FlxG.width, "", 18);
-		text.setFormat(Paths.font("vcr.ttf"), 18, FlxColor.WHITE, RIGHT);
-		text.scrollFactor.set();
+        help = new FlxButton(12, FlxG.height);
+		help.loadGraphic(Paths.image('buttons_base/yes_no_button', 'preload'));
+		help.setGraphicSize(Std.int(help.width * 0.5));
+		help.updateHitbox();
+		help.alpha = 0.75;
+		add(help);
 
-        textMultiplier = new FlxText(textBG.x, textBG.y + 4, FlxG.width, "X1.00", 18);
-        textMultiplier.alpha = 0;
-		textMultiplier.setFormat(Paths.font("vcr.ttf"), 18, FlxColor.WHITE, LEFT);
-		textMultiplier.scrollFactor.set();
+		var unlockText:FlxText = new FlxText(help.x + 62, help.y, 143, Linguagem.LangUtil.getString('button_help', 'modifier', '\n'));
+		unlockText.setFormat(Linguagem.LangUtil.getFont('sonic-1'), 20, 0xFFC8F5FC, CENTER);
+		unlockText.scrollFactor.set();
+		unlockText.y = help.y + (help.height - unlockText.height) / 2;
+		add(unlockText);
 
-        var x1:Float = 30;
-        var y1:Float = 334-25;
-        var delay:Float = 0;
-        var delayNegativo:Float = 0.765;
-        for(i in 0...ModifiersManager.allModifiers.length)
-        {
-            if(i==9){
-                y1=476-25;
-                x1 = 30;
-            }
-            var properties:Modifier = ModifiersManager.getAllProperties(i);
-            var modifierButton:ModifierButton = new ModifierButton(i, properties.id, properties.name, ModifiersManager.isEnabled(i), x1, y1, properties.description, properties.multiplier, delay, delayNegativo);
-            add(modifierButton);
-            buttons.push(modifierButton);
-            delay+=0.045;
-            delayNegativo-=0.045;
-            y1-=25.5;
-            x1+=135;
-        }
-        trace(delay);
+        initial_tweens();
+    }
 
-        fakeMouse = new FakeMouse();
+    private function initial_tweens() {
+        tween_bars(true);
+        tween_panel(true);
+
+        Main.mouse_allowed = true;
+    }
+
+    private function tween_bars(state:Bool) {
+        FlxTween.tween(upper_bar, {y: state ? 0 : -upper_bar.height}, 0.5, {ease: FlxEase.quadOut});
+		FlxTween.tween(lower_bar, {y: state ? FlxG.height-upper_bar.height : FlxG.height}, 0.5, {ease: FlxEase.quadOut});
+        FlxTween.tween(help, {y: state ? lower_bar.y - 12 : FlxG.height}, 0.5, {ease: FlxEase.quadOut});
         
-        add(text);
-        add(textMultiplier);
-        add(fakeMouse);
-        calculateMultiplier();
-        pontosMultiLerp = pontosMulti;
-        tweenCoisos();
-	}
+    }
 
-    function tweenCoisos()
-    {
-        FlxTween.tween(bg, {alpha: 1}, 0.2, {ease: FlxEase.expoInOut});
-        FlxTween.tween(textBG, {alpha: 1}, 0.3, {ease: FlxEase.expoInOut});
-        FlxTween.tween(textMultiplier, {alpha: 1}, 0.25, {ease: FlxEase.expoInOut});
-        FlxTween.tween(fakeMouse, {alpha: 1}, 0.5, {ease: FlxEase.expoInOut, startDelay: 0.5});
-        FlxTween.tween(faixa, {y: faixaY, alpha:1}, 0.25, {ease: FlxEase.expoInOut,
+    private function tween_panel(state:Bool) {
+        final Y_POS:Float = state ? 0 : -panel.height;
+        FlxTween.tween(panel, {y: Y_POS}, 0.5, {
+            ease: FlxEase.quadOut,
             onComplete: function(twn:FlxTween) {
-                for (button in buttons)
-                {
-                    button.tweenBotao();
-                }
+                if(state)
+                    create_buttons();
             }
         });
-        new FlxTimer().start(1.25, function(tmr:FlxTimer) {
-            canClick = true;
-		});
     }
 
-    function tweenSair()
+    private function create_buttons()
     {
-		canClick = false;
-        for (button in buttons)
-            {
-                button.tweenBotaoSair();
-            }
-        FlxTween.tween(textMultiplier, {alpha: 0}, 0.25, {ease: FlxEase.expoInOut});
-        FlxTween.tween(text, {alpha: 0}, 0.25, {ease: FlxEase.expoInOut});
-        FlxTween.tween(textBG, {alpha: 0}, 0.3, {ease: FlxEase.expoInOut});
-        FlxTween.tween(faixa, {y: 720, alpha:0}, 1, {ease: FlxEase.expoInOut, startDelay: 0.4});
-        FlxTween.tween(bg, {alpha: 0}, 1.25, {ease: FlxEase.expoInOut});
-        FlxTween.tween(fakeMouse, {alpha: 0}, 1, {ease: FlxEase.expoInOut, startDelay: 0.25});
-        new FlxTimer().start(1.35, function(tmr:FlxTimer) {
-            if(isFreeplay)
-            {
-                FreeplayState.instance.closeModifiers(this);
-            }
-            else
-            {
-                MenuHistoria.instance.closeModifiers(this);
-            }
-		});
-    }
+        final colunas:Int = 3;
 
-    override function close()
-    {
-        Main.mouse_allowed = mouseAntes;
-        super.close();
-    }
+        final x_inicial:Float = panel.x + 28;
+        final y_inicial:Float = (panel.height / 2) - 80;
 
-	override function update(elapsed:Float)
-	{
-		super.update(elapsed);
-        currentButton = null;
-        for (button in buttons)
-            {
-                if(Main.getMouseVisibility()) {
-                    if (BSLTouchUtils.over(button) && canClick)
-                        {
-                            currentButton = button;
-                            break;
-                        }
-                } else {
-                    if (FlxG.overlap(button, fakeMouse) && canClick) {
-                        currentButton = button;
-                        break;
-                    }
-                }
-            }
-        if(currentButton != null && canClick)
+        final espacamento_coluna:Float = 16 + 64;
+        final espacamento_linha:Float = 20 + 64;
+
+        for (i in 0...ModifiersManager.allModifiers.length)
         {
-            if(!text.text.startsWith(currentButton.name.toUpperCase()))
-            {
-                GlobalSoundManager.play(scrollMenu);
+            var coluna:Int = i % colunas;
+            var linha:Int = Std.int(i / colunas);
+
+            var x1:Float = x_inicial + coluna * espacamento_coluna;
+            var y1:Float = y_inicial + linha * espacamento_linha;
+
+            var properties:Modifier = ModifiersManager.getAllProperties(i);
+            var modifierButton:ModifierButton = new ModifierButton(
+                i,
+                properties.id,
+                properties.name,
+                ModifiersManager.isEnabled(i),
+                x1,
+                y1,
+                properties.description,
+                properties.multiplier
+            );
+            add(modifierButton);
+            buttons.push(modifierButton);
+        }
+
+        current_button = new FlxSprite().loadGraphic(Paths.image('modifiers/botoes/invisibru'));
+        current_button.antialiasing = ClientPrefs.globalAntialiasing;
+        current_button.setGraphicSize(128,128);
+        current_button.x = panel.x + (panel.width/2) - (current_button.width/2);
+        current_button.y = upper_bar.height + 6;
+        add(current_button);
+
+        modifier_title = new FlxText(0, (current_button.y + current_button.height), panel.width - 24, '');
+        modifier_title.setFormat(Paths.font('Early Gameboy.ttf'), 24);
+        modifier_title.alignment = CENTER;
+        modifier_title.antialiasing = ClientPrefs.globalAntialiasing;
+        modifier_title.x = panel.x + (panel.width/2) - (modifier_title.width/2);
+        add(modifier_title);
+
+        modifier_desc = new FlxText(panel.x + 12, (modifier_title.y + modifier_title.height), panel.width - 24, '');
+        modifier_desc.setFormat(Paths.font('letravio.ttf'), 24);
+        modifier_desc.alignment = RIGHT;
+        modifier_desc.antialiasing = ClientPrefs.globalAntialiasing;
+        add(modifier_desc);
+    }
+
+    private function update_texts_positions() {
+        current_button.setPosition(panel.x + (panel.width/2) - (current_button.width/2), upper_bar.height);
+        modifier_title.setPosition(panel.x + (panel.width/2) - (modifier_title.width/2), (current_button.y + current_button.height) - 6);
+        modifier_desc.setPosition(panel.x + 12, (modifier_title.y + modifier_title.height));
+    }
+
+    public override function update(elapsed:Float) {
+        super.update(elapsed);
+
+        var hovered:ModifierButton = null;
+
+        if(Main.getMouseVisibility()) {
+            for(button in buttons) {
+                if(BSLTouchUtils.over(button)) {
+                    hovered = button;
+
+                    if(BSLTouchUtils.apertasimples(button))
+                        button.clique();
+
+                    break;
+                }
             }
         }
-        text.text = currentButton != null ?currentButton.name.toUpperCase() + ": " + currentButton.desc : ""; // só pa fica bunitu
-        pontosMultiLerp = FlxMath.lerp(pontosMultiLerp, pontosMulti, CoolUtil.boundTo(elapsed * 24, 0, 2));
-        if (Math.abs(pontosMultiLerp - pontosMulti) <= 0.001)
-			pontosMultiLerp = pontosMulti;
-        textMultiplier.text = "X"+Std.string(Math.round(pontosMultiLerp*100)/100);
-        if((Main.getMouseVisibility() ? BSLTouchUtils.justTouched() : controls.ACCEPT) && currentButton != null && canClick)
-            {
-                currentButton.clique();
-                for (button in buttons)
-                {
-                    button.verifyStuff();
-                }
-                calculateMultiplier();
+
+        var id:Int = hovered != null ? hovered.id : -1;
+        if(id != current_button_id) {
+            current_button_id = id;
+
+            if(hovered != null) {
+                current_button.loadGraphic(hovered.botao.graphic);
+                current_button.setGraphicSize(botoes_tamanho, botoes_tamanho);
+                current_button.updateHitbox();
+                modifier_title.text = hovered.name;
+                modifier_desc.text = hovered.desc;
+            } else {
+                current_button.loadGraphic(Paths.image('modifiers/botoes/invisibru'));
+                modifier_title.text = modifier_desc.text = '';
             }
 
-		if ((controls.BACK #if android || FlxG.android.justReleased.BACK #end) && canClick)
-		{
-			GlobalSoundManager.play(cancelMenu);
-            tweenSair();
-		}
-	}
+            update_texts_positions();
+        }
 
-    function calculateMultiplier()
-    {
-        pontosMulti = ModifiersManager.getFinalModifier();
+        if(BSLTouchUtils.apertasimples(help)) {
+            openSubState(new PopUpSubState('modifier_help', 'modifier_help', function()
+            {
+                closeSubState();
+            }, 100, true));
+        }
+
+        if(controls.BACK #if android || FlxG.android.justReleased.BACK #end) {
+            GlobalSoundManager.play(cancelMenu);
+
+            tween_bars(true);
+            tween_panel(true);
+            new FlxTimer().start(0.8, function(tmr:FlxTimer){
+				if(FreeplayState.modifiersOpened)
+                    FreeplayState.modifiersOpened = false;
+                else
+                    MenuHistoria.modifiersOpened = false;
+
+                close();
+			});
+        }
     }
-
 }
 
 class ModifierButton extends FlxSpriteGroup
@@ -238,91 +221,66 @@ class ModifierButton extends FlxSpriteGroup
     public var desc:String;
     public var multiplier:Float;
     public var botao:FlxSprite;
-    var outline:FlxSprite;
     var x1:Float;
     var y1:Float;
-    var delayPositivo:Float;
-    var delayNegativo:Float;
 
-    public function new(id:Int, nameID:String, name:String, enabled:Bool, x1:Float, y1:Float, desc:String, multiplier:Float, delay:Float, delayNegativo:Float)
+    public function new(id:Int, nameID:String, name:String, enabled:Bool, x1:Float, y1:Float, desc:String, multiplier:Float)
     {
-        super(0,0);
-        this.alpha = 0;
-        this.x1 = x1;
-        this.y1 = y1;
+        super(x1, y1);
         this.id = id;
-        this.name = name;
+        this.name = normalizar_acentos(name); // A fonte utilizada no design não suporta acentuação.
         this.nameID = nameID;
         this.enabled = enabled;
         this.desc=desc;
         this.multiplier = multiplier;
-        this.delayPositivo = delay;
-        this.delayNegativo = delayNegativo;
+
         botao = new FlxSprite(0,0);
         botao.antialiasing = ClientPrefs.globalAntialiasing;
-        if(OpenFlAssets.exists(Paths.imagechecker("modifiers/botoes/" + nameID))){
-            botao.loadGraphic(Paths.image("modifiers/botoes/"+nameID));
-        }else{
-            botao.loadGraphic(Paths.image("modifiers/botoes/placeholder"));
-        }
-        botao.setGraphicSize(Std.int(botao.width *1.05));
+        botao.loadGraphic(Paths.image("modifiers/botoes/"+nameID));
+        botao.shader = enabled ? null : Shaders.GrayscaleShader.shared;
+        botao.setGraphicSize(ModifiersMenuState.botoes_tamanho, ModifiersMenuState.botoes_tamanho);
         botao.updateHitbox();
+        botao.alpha = 0.6;
         add(botao);
-        outline = new FlxSprite(0,0);
-        outline.antialiasing = ClientPrefs.globalAntialiasing;
-        if(this.enabled){
-        outline.loadGraphic(Paths.image("modifiers/on"));
-        } else {
-        outline.loadGraphic(Paths.image("modifiers/off"));
+    }
+
+    private function normalizar_acentos(string:String):String {
+        var replacements = [
+            "á" => "a", "é" => "e", "í" => "i", "ó" => "o", "ú" => "u",
+            "Á" => "A", "É" => "E", "Í" => "I", "Ó" => "O", "Ú" => "U"
+        ];
+
+        for (accent in replacements.keys()) {
+            string = string.split(accent).join(replacements.get(accent));
         }
-        outline.setGraphicSize(Std.int(outline.width *1.05));
-        outline.updateHitbox();
-        add(outline);
-    }
 
-
-    public function tweenBotao()
-    {
-        FlxTween.tween(this, {y: y1, x: x1, alpha: 1}, 0.3, {ease: FlxEase.expoInOut, startDelay: delayPositivo, onComplete: function(tween:FlxTween) {
-            GlobalSoundManager.play(scrollMenu);
-        }});
-    }
-
-    public function tweenBotaoSair()
-    {
-        FlxTween.tween(this, {y: 0, x: 0, alpha: 0}, 0.15, {ease: FlxEase.expoInOut, startDelay: delayNegativo, onStart: function(tween:FlxTween){
-            GlobalSoundManager.play(scrollMenu);
-        }});
-    }
-
-    override function update(elapsed:Float)
-    {
-        super.update(elapsed);
-
-        
+        return string;
     }
 
     public function clique()
     {
 		GlobalSoundManager.play(confirmMenu);
         if(enabled)
-        {
             ModifiersManager.removeModifier(id);
-        }
         else
-        {
             ModifiersManager.setModifier(id);
-        }
-        verifyStuff();
+
+        change_status();
     }
 
-    public function verifyStuff()
-    {
+    private function change_status():Void {
         enabled = ModifiersManager.isEnabled(id);
-        if(enabled){
-            outline.loadGraphic(Paths.image("modifiers/on"));
-            } else {
-            outline.loadGraphic(Paths.image("modifiers/off"));
+        botao.shader = enabled ? null : Shaders.GrayscaleShader.shared;
+    }
+
+    override function update(elapsed:Float) {
+        super.update(elapsed);
+
+        if(Main.getMouseVisibility()) {
+            if(BSLTouchUtils.over(botao))
+                botao.alpha = 1;
+            else
+                botao.alpha = 0.6;
         }
     }
 }

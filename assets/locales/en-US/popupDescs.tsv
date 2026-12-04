@@ -1,5 +1,6 @@
 flag	context
 desc_modifier_unlock	Press CTRL in the menus of<X>Freeplay or Story Mode<X>to open the modifiers menu
+desc_modifier_help  Modifiers change the gameplay. Each one has a different effect, making the game easier or harder.
 desc_multiplayer_unlock	You can now access the<X>Multiplayer mode in the<X>main menu if you are<X>logged in with GameJolt
 desc_freeplay_unlock	You can now access<X>Freeplay in the<X>main menu
 desc_tutorial_1 Welcome to ModBoa EXE!<X>This mod provides full support<X>for multiple input types.	

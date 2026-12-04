@@ -1,4 +1,6 @@
 flag	context
+button_help Ajuda
+mod_name_default    Escolha um Modifier
 mod_name_rand_note	Notas Random
 mod_name_fast_note	Notas Super Rápidas
 mod_name_slow_note	Notas Super Lentas

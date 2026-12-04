@@ -1,4 +1,5 @@
 flag	context
+mod_desc_default    You can turn a Modifier on by clicking on it.
 mod_desc_rand_note	The directions of the notes change with each attempt
 mod_desc_fast_note	Drastically increases the speed of the note between emergence and the target.
 mod_desc_slow_note	Drastically decreases the speed of the note between emergence and the target.

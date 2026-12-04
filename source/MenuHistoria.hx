@@ -290,7 +290,7 @@ class MenuHistoria extends MusicBeatSubstate
 		if(crossplataforma && !modifiersOpened && !movedBack && !selectedWeek && canOpenModifiers && MainMenuStateMobile.passouCY #if !debug && ProgressionUtil.terminouTudo() #end) {
 			modifiersOpened = true;
 			update_rpc = false;
-			openSubState(new modifiers.ModifiersMenuState(false));
+			openSubState(new modifiers.ModifiersMenuState());
 		}
 
 		if (!movedBack && !selectedWeek && !modifiersOpened)

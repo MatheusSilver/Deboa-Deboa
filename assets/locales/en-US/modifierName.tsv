@@ -1,4 +1,6 @@
 flag	context
+button_help Help
+mod_name_default    Choose a Modifier
 mod_name_rand_note	Random Notes
 mod_name_fast_note	Speed Notes
 mod_name_slow_note	Slow Notes

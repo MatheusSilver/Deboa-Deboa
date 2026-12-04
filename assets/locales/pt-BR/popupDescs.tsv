@@ -1,5 +1,6 @@
 flag	context
 desc_modifier_unlock	Aperte CTRL nos menus de<X>Freeplay ou Modo Historia<X>para abrir o menu de modifiers
+desc_modifier_help  Modifiers sao alteradores de gameplay. Cada um tem um efeito diferente,<X>deixando o jogo mais facil ou mais dificil.
 desc_multiplayer_unlock	Agora voce pode acessar o<X>modo Multiplayer no menu<X>principal se estiver<X>logado com a GameJolt
 desc_freeplay_unlock	Agora voce pode acessar o<X>Freeplay no<X>menu principal
 desc_tutorial_1 Bem-vindo ao ModBoa EXE!<X>Este mod oferece suporte completo<X>a múltiplos tipos de entrada.	

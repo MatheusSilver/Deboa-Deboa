@@ -324,7 +324,7 @@ class FreeplayState extends MusicBeatState
 			if (cdSpinTween != null) {
 				cdSpinTween.cancel();
 			}
-			openSubState(new modifiers.ModifiersMenuState(true));
+			openSubState(new modifiers.ModifiersMenuState());
 		}
 		if ((controls.BACK #if android || FlxG.android.justReleased.BACK #end) && apertavel) {
 			GlobalSoundManager.play(cancelMenu);
